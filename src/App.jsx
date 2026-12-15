@@ -1,29 +1,42 @@
+import CommandPalette from './CommandPalette';
 import Landscape from './Landscape';
 
 const github = 'https://github.com/3durfey';
 const linkedin = 'https://www.linkedin.com/in/peter-durfey-5665a1124';
 const email = 'pdurfey@proton.me';
 
+const sections = [
+  { id: 'projects', title: 'Projects' },
+  { id: 'background', title: 'Background' },
+  { id: 'experience', title: 'Experience' },
+  { id: 'contact', title: 'Contact' },
+];
+
 const projects = [
   {
+    id: 'property-management',
     title: 'Property Management System',
     icon: 'building',
     description: 'A full-stack platform for managing leases, payments, and maintenance requests, with separate workflows for tenants, owners, and administrators.',
     tags: ['Node.js', 'Express', 'MySQL'],
   },
   {
+    id: 'temperature-aggregation',
     title: 'Temperature Aggregation over CTP',
     icon: 'network',
     description: 'A TinyOS application that averages sensor readings within the network, cutting transmissions by up to 95% in TOSSIM simulations.',
     tags: ['nesC', 'TinyOS', 'TOSSIM'],
   },
   {
+    id: 'mastodon-reposter',
     title: 'Instagram to Mastodon Reposter',
     icon: 'repeat',
     description: 'A scheduled tool that collects the previous day’s Instagram posts and republishes them through the Mastodon API.',
     tags: ['Node.js', 'Masto.js', 'cron'],
   },
 ];
+
+const destinations = [...sections, ...projects];
 
 const paths = {
   building: 'M3 21h18M5 21V3h10v18m0-13h5v13M8 7h1m2 0h1m-4 4h1m2 0h1m-4 4h1m2 0h1m-2 3v3',
@@ -45,11 +58,9 @@ export default function App() {
       <header>
         <a className="mark" href="#top" aria-label="Peter Durfey home"><span>&gt;_</span> pd</a>
         <nav aria-label="Primary">
-          <a href="#projects">Projects</a>
-          <a href="#background">Background</a>
-          <a href="#experience">Experience</a>
-          <a href="#contact">Contact</a>
+          {sections.map(({ id, title }) => <a key={id} href={`#${id}`}>{title}</a>)}
         </nav>
+        <CommandPalette destinations={destinations} />
       </header>
       <main>
         <section className="hero" aria-labelledby="name">
@@ -64,14 +75,14 @@ export default function App() {
             </div>
           </div>
         </section>
-        <section id="projects">
+        <section id="projects" tabIndex={-1}>
           <div className="heading">
             <h2>Projects</h2>
             <a href={github}>GitHub <Icon name="external" /></a>
           </div>
           <div className="grid">
-            {projects.map(({ title, icon, description, tags }) => (
-              <article key={title}>
+            {projects.map(({ id, title, icon, description, tags }) => (
+              <article key={id} id={id} tabIndex={-1}>
                 <Icon name={icon} />
                 <h3>{title}</h3>
                 <p>{description}</p>
@@ -80,14 +91,14 @@ export default function App() {
             ))}
           </div>
         </section>
-        <section className="split" id="background">
+        <section className="split" id="background" tabIndex={-1}>
           <h2>Background</h2>
           <div>
             <p>I earned my degree in computer science at Indiana University. I’m interested in how software moves data, from small networks of temperature sensors to web applications that people use every day.</p>
             <p>Most of my work is in JavaScript, React, Node.js, and SQL. I also use Python for machine learning.</p>
           </div>
         </section>
-        <section className="split" id="experience">
+        <section className="split" id="experience" tabIndex={-1}>
           <h2>Work experience</h2>
           <div className="roles">
             <h3>Software developer</h3>
@@ -96,7 +107,7 @@ export default function App() {
             <p>I supported a graduate-level machine learning course using Python, NumPy, and scikit-learn.</p>
           </div>
         </section>
-        <section className="split" id="contact">
+        <section className="split" id="contact" tabIndex={-1}>
           <h2>Contact</h2>
           <div className="links">
             <a href={`mailto:${email}`}>{email} <Icon name="mail" /></a>
