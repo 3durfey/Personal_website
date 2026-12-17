@@ -12,7 +12,13 @@ const sections = [
   { id: 'projects', title: 'Projects' },
   { id: 'background', title: 'Background' },
   { id: 'experience', title: 'Experience' },
+  { id: 'certificates', title: 'Certificates' },
   { id: 'contact', title: 'Contact' },
+];
+
+const certificates = [
+  { id: 'java-foundations', title: 'Java Foundations Certified Junior Associate' },
+  { id: 'iccp-acs', title: 'ICCP Associate Computer Specialist' },
 ];
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -53,7 +59,7 @@ function PushCalendar() {
 }
 
 const paths = {
-
+  award: 'M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM8 15 7 22l5-3 5 3-1-7M9 9l2 2 4-4',
   pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
   mail: 'M2 5h20v14H2zM2 6l10 7L22 6',
   external: 'M5 19 19 5M6 5h13v13',
@@ -66,7 +72,7 @@ function Icon({ name }) {
 
 export default function App() {
   const { data: projects = [], loading, error } = useGitHub(loadProjects);
-  const destinations = [...sections, ...projects];
+  const destinations = [...sections, ...certificates, ...projects];
   return (
     <div className="shell" id="top">
       <header>
@@ -122,6 +128,22 @@ export default function App() {
             <p>I’ve spent several years building full-stack web applications, connecting React interfaces to Node.js APIs and relational databases.</p>
             <h3>Teaching assistant · Machine learning</h3>
             <p>I supported a graduate-level machine learning course using Python, NumPy, and scikit-learn.</p>
+          </div>
+        </section>
+        <section className="split" id="certificates" tabIndex={-1}>
+          <h2>Certificates</h2>
+          <div className="certificates">
+            {certificates.map(({ id, title }) => (
+              <h3 key={id} id={id} tabIndex={-1}>
+                {id === 'java-foundations' ? (
+                  <svg aria-hidden="true" viewBox="0 0 48 48" fill="currentColor">
+                    <path fill="#ff8050" d="M26 1c6 11-21 11-6 23C11 13 35 12 26 1Zm8 8c-15 5-17 9-10 14 2 2 0 4-1 5 11-6-9-8 11-19Z" />
+                    <path d="M17 23C-5 28 17 33 34 26c-16 3-35 1-17-3Zm-2 7c-11 5 9 7 16 3l-3-2c-7 2-17 1-13-1Zm2 6c-9 5 9 7 14 2l-4-2c-6 2-13 1-10 0Zm17-12c10-4 9 6-2 11 14-3 16-17 2-11ZM9 38c-18 6 12 11 30 3-16 4-45 2-30-3Zm4 8c14 3 30-1 31-6-5 5-19 7-31 6Z" />
+                  </svg>
+                ) : <Icon name="award" />}
+                {title}
+              </h3>
+            ))}
           </div>
         </section>
         <section className="split" id="contact" tabIndex={-1}>
