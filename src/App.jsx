@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
+import { loadProjects, loadPushes, username } from './github';
 import CommandPalette from './CommandPalette';
 import Landscape from './Landscape';
 
-const github = 'https://github.com/3durfey';
+const github = `https://github.com/${username}`;
 const linkedin = 'https://www.linkedin.com/in/peter-durfey-5665a1124';
 const email = 'pdurfey@proton.me';
 
@@ -12,36 +14,45 @@ const sections = [
   { id: 'contact', title: 'Contact' },
 ];
 
-const projects = [
-  {
-    id: 'property-management',
-    title: 'Property Management System',
-    icon: 'building',
-    description: 'A full-stack platform for managing leases, payments, and maintenance requests, with separate workflows for tenants, owners, and administrators.',
-    tags: ['Node.js', 'Express', 'MySQL'],
-  },
-  {
-    id: 'temperature-aggregation',
-    title: 'Temperature Aggregation over CTP',
-    icon: 'network',
-    description: 'A TinyOS application that averages sensor readings within the network, cutting transmissions by up to 95% in TOSSIM simulations.',
-    tags: ['nesC', 'TinyOS', 'TOSSIM'],
-  },
-  {
-    id: 'mastodon-reposter',
-    title: 'Instagram to Mastodon Reposter',
-    icon: 'repeat',
-    description: 'A scheduled tool that collects the previous day’s Instagram posts and republishes them through the Mastodon API.',
-    tags: ['Node.js', 'Masto.js', 'cron'],
-  },
-];
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 
-const destinations = [...sections, ...projects];
+function useGitHub(load) {
+  const [result, setResult] = useState({ loading: true });
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal).then(data => setResult({ data })).catch(() => {
+      if (!controller.signal.aborted) setResult({ error: true });
+    });
+    return () => controller.abort();
+  }, [load]);
+  return result;
+}
+
+function PushCalendar() {
+  const { data: days, error } = useGitHub(loadPushes);
+  if (error) return <p>Public push activity is unavailable.</p>;
+  if (!days) return null;
+  const total = days.reduce((sum, day) => sum + day.count, 0);
+  return (
+    <div className="activity">
+      <div className="calendar" role="list" aria-label="Daily public pushes, Sunday to Saturday">
+        {days.map(({ date, weekday, count }) => {
+          const label = `${date}: ${count} ${count === 1 ? 'push' : 'pushes'}`;
+          return <span key={date} role="listitem" aria-label={label} title={label}
+            style={{ gridRow: weekday + 1 }} data-level={Math.min(count, 4)} />;
+        })}
+      </div>
+      <div>
+        <strong>{total} public {total === 1 ? 'push' : 'pushes'} in the last 30 days</strong>
+        <p>From GitHub’s recent events · UTC</p>
+        <p className="legend">0 {[0, 1, 2, 3, 4].map(level => <span key={level} data-level={level} />)} 4+</p>
+      </div>
+    </div>
+  );
+}
 
 const paths = {
-  building: 'M3 21h18M5 21V3h10v18m0-13h5v13M8 7h1m2 0h1m-4 4h1m2 0h1m-4 4h1m2 0h1m-2 3v3',
-  network: 'M9 2h6v6H9zM2 16h6v6H2zm14 0h6v6h-6zM12 8v4M5 16v-4h14v4',
-  repeat: 'M17 2l4 4-4 4M21 6H8a5 5 0 0 0-5 5M7 22l-4-4 4-4m-4 4h13a5 5 0 0 0 5-5',
+
   pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
   mail: 'M2 5h20v14H2zM2 6l10 7L22 6',
   external: 'M5 19 19 5M6 5h13v13',
@@ -53,6 +64,8 @@ function Icon({ name }) {
 }
 
 export default function App() {
+  const { data: projects = [], loading, error } = useGitHub(loadProjects);
+  const destinations = [...sections, ...projects];
   return (
     <div className="shell" id="top">
       <header>
@@ -80,13 +93,16 @@ export default function App() {
             <h2>Projects</h2>
             <a href={github}>GitHub <Icon name="external" /></a>
           </div>
+          <PushCalendar />
+          {loading && <p role="status">Loading repositories…</p>}
+          {error && <p role="status">Couldn’t load projects. Use the GitHub link above to browse repositories.</p>}
+          {!loading && !error && !projects.length && <p>No public repositories yet.</p>}
           <div className="grid">
-            {projects.map(({ id, title, icon, description, tags }) => (
+            {projects.map(({ id, title, url, description, pushed }) => (
               <article key={id} id={id} tabIndex={-1}>
-                <Icon name={icon} />
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <ul>{tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+                <h3><a href={url}>{title} <Icon name="external" /></a></h3>
+                {description && <p>{description}</p>}
+                {pushed && <div className="push-date">Last push: <time dateTime={pushed}>{dateFormat.format(new Date(pushed))}</time></div>}
               </article>
             ))}
           </div>
@@ -94,7 +110,7 @@ export default function App() {
         <section className="split" id="background" tabIndex={-1}>
           <h2>Background</h2>
           <div>
-            <p>I earned my degree in computer science at Indiana University. I’m interested in how software moves data, from small networks of temperature sensors to web applications that people use every day.</p>
+            <p>I earned my Master of Science in Computer Science from the Luddy School of Informatics, Computing, and Engineering at Indiana University Indianapolis. I focused on software development and conducted research on artificial intelligence and software testing.</p>
             <p>Most of my work is in JavaScript, React, Node.js, and SQL. I also use Python for machine learning.</p>
           </div>
         </section>
